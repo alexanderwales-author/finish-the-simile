@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finish the Simile</title>
+<meta name="description" content="Twenty similes from four novels, each with two endings: the author's and Claude's. Pick the one you prefer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* One reading column. The lead-in is the page; the two endings sit side by side under it. */
+:root {
+  --bg: #f5f6f9; --surface: #ffffff; --fg: #1a1d24; --muted: #5d6471; --line: #dce0e8;
+  --accent: #3448c4; --accent-soft: #e5e8fa; --good: #1d7a46; --good-soft: #e1f3e8; --bad: #b3261e; --bad-soft: #fbe6e4;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111318; --surface: #1a1d24; --fg: #e7e9ee; --muted: #9ba2af; --line: #2d323c;
+  --accent: #97a6ff; --accent-soft: #232947; --good: #6fd39b; --good-soft: #17301f; --bad: #ff8a80; --bad-soft: #3a1a18;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #1a1d24; --fg: #e7e9ee; --muted: #9ba2af; --line: #2d323c;
+  --accent: #97a6ff; --accent-soft: #232947; --good: #6fd39b; --good-soft: #17301f; --bad: #ff8a80; --bad-soft: #3a1a18;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 44rem; margin: 0 auto; padding-block: 2.5rem 4rem; display: grid; gap: 1.75rem; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: 2rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0; }
+h3 { font-size: 1rem; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.lede { font-family: var(--serif); font-size: 1.1rem; line-height: 1.6; display: grid; gap: 0.9rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+.stack { display: grid; gap: 1.25rem; }
+
+.progress { display: grid; gap: 0.4rem; }
+.progress-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.bar { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > div { height: 100%; background: var(--accent); width: 0; transition: width 0.3s; }
+
+.passage { font-family: var(--serif); font-size: 1.15rem; line-height: 1.75; display: grid; gap: 1rem; }
+.passage .ctx { color: var(--muted); }
+.gap { color: var(--fg); border-bottom: 2px solid var(--accent); padding: 0 0.1em; }
+.gap.empty { display: inline-block; min-width: 6em; border-bottom-style: dashed; color: transparent; }
+.gap-label { font-family: var(--sans); font-size: 0.7rem; font-weight: 600; color: var(--accent); vertical-align: super; margin-right: 0.15em; }
+
+.cands { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+@media (max-width: 34rem) { .cands { grid-template-columns: 1fr; } }
+.cand { min-width: 0; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 0.9rem 1rem; cursor: pointer; display: grid; gap: 0.4rem; align-content: start; }
+.cand:hover, .cand.previewing { border-color: var(--accent); }
+.cand:focus-visible, .choice button:focus-visible, .primary:focus-visible, .secondary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cand .letter { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; color: var(--accent);
+  display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.cand.armed { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.cand .confirm { font-weight: 500; letter-spacing: 0; color: var(--muted); opacity: 0; transition: opacity 0.15s; }
+.cand.armed .confirm { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .cand .confirm { transition: none; } }
+.cand .text { font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; }
+.cand .lead { color: var(--muted); }
+
+.q { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.q-label { font-weight: 500; }
+.choice { display: flex; gap: 0.5rem; }
+.choice button { font: inherit; font-weight: 600; min-width: 3.25rem; padding: 0.45rem 0.9rem; border-radius: 6px; cursor: pointer;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line); }
+.choice button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.primary, .secondary { font: inherit; font-weight: 600; justify-self: start; padding: 0.65rem 1.4rem; border-radius: 6px; cursor: pointer; }
+.primary { border: 0; background: var(--accent); color: var(--surface); }
+.secondary { border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; display: grid; gap: 0.2rem; }
+.tile .big { font-family: var(--serif); font-size: 2.2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile .cap { color: var(--muted); font-size: 0.85rem; }
+
+.review { display: grid; gap: 1rem; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; display: grid; gap: 0.6rem; }
+.item .stem { font-family: var(--serif); font-size: 1rem; line-height: 1.6; color: var(--muted); }
+.ending { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.5rem; align-items: baseline; }
+.ending .who { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.ending .text { font-family: var(--serif); font-size: 1rem; line-height: 1.6; }
+.ending.author .who { color: var(--good); }
+.tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.8rem; }
+.tag { border-radius: 999px; padding: 0.1rem 0.6rem; }
+.tag.right { background: var(--good-soft); color: var(--good); }
+.tag.wrong { background: var(--bad-soft); color: var(--bad); }
+.src { color: var(--muted); }
+footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 1rem; line-height: 1.6; }
+@media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header style="display:grid;gap:0.5rem">
+    <h2>Simile test</h2>
+    <h1>Finish the simile</h1>
+  </header>
+  <section id="view" aria-live="polite"></section>
+  <footer id="credits"></footer>
+</main>
+
+<script>
+const DATA = {"pairs": [{"id": "q01", "source": "Cormac McCarthy, Blood Meridian (1985)", "context": "Saddletrees eaten bare of their rawhide coverings and weathered white as bone, a light chamfering of miceteeth along the edges of the wood. They rode through a region where iron will not rust nor tin tarnish.", "stem_new_par": false, "stem": "The ribbed frames of dead cattle under their patches of dried hide lay like", "cands": [{"id": "x2a3a2107", "text": "the ruins of primitive boats upturned upon that shoreless void and they passed lurid and austere the black and desiccated shapes of horses and mules that travelers had stood afoot."}, {"id": "x6b01a1c1", "text": "the hulls of small boats abandoned on a shore from which the sea had long since withdrawn, and the wind passed through them with a low sound and moved no dust."}]}, {"id": "q02", "source": "Cormac McCarthy, Blood Meridian (1985)", "context": "They drank from the cold mountain streams and bathed their wounds and they shot a young doe at a spring and ate what they could and smoked thin sheets of the meat to carry with them. Although they saw no more bears they saw sign of their vicinity and they moved off over the slopes a good mile from their meatcamp before they put down for the night.", "stem_new_par": false, "stem": "In the morning they crossed a bed of thunderstones clustered on that heath like", "cands": [{"id": "xa28f5b37", "text": "the ossified eggs of some primal groundbird."}, {"id": "x48007596", "text": "eggs left by some bird of iron."}]}, {"id": "q03", "source": "Cormac McCarthy, Blood Meridian (1985)", "context": "He could see his own tracks and Tobin's coming across the sand, dim and rounded but tracks for that, and he watched the judge and he watched the tracks and he listened to the sand moving on the desert floor. The judge was perhaps a hundred yards out when he stopped and surveyed the ground.", "stem_new_par": false, "stem": "The idiot squatted on all fours and leaned into the lead like", "cands": [{"id": "xd7e11b1b", "text": "some naked species of lemur."}, {"id": "x374cb756", "text": "a hound that has struck scent."}]}, {"id": "q04", "source": "Cormac McCarthy, Blood Meridian (1985)", "context": "The little jackal wolves cried from across the river and the camp dogs stirred and muttered. The Borginnis took the idiot to his pallet under a wagon-sheet and stripped him to his new underwear and she tucked him into his blanket and kissed him goodnight and the camp grew quiet.", "stem_new_par": false, "stem": "When the idiot crossed that blue and smoky amphitheatre he was naked once again, shambling past the fires like", "cands": [{"id": "xf69542b8", "text": "a pale unshriven ghost."}, {"id": "xcecf8a17", "text": "a balden groundsloth."}]}, {"id": "q05", "source": "Cormac McCarthy, Blood Meridian (1985)", "context": "He turned the pitcher so that the handle of it stood to his right and he looked at the kid. He was old and he wore a flatcrowned hat of a type no longer much seen in that country and he was dressed in dirty white cotton drawers and shirt.", "stem_new_par": false, "stem": "The huaraches he wore looked like", "cands": [{"id": "x870d6796", "text": "they had been cut from the hide of some drowned animal."}, {"id": "x814d31e8", "text": "dried and blackened fish lashed to the floors of his feet."}]}, {"id": "q06", "source": "Gabrielle Zevin, Tomorrow, and Tomorrow, and Tomorrow (2022)", "context": "She had had sex with him many times before. And she had liked having sex with Dov.", "stem_new_par": true, "stem": "He took off her tights and her dress and her underwear, and he ran his hand up and down her body, in an appraising way, like", "cands": [{"id": "x00d0722d", "text": "a farmer deciding what a horse was worth at auction."}, {"id": "xc9d4d020", "text": "a farmer inspecting land he was about to sell."}]}, {"id": "q07", "source": "Gabrielle Zevin, Tomorrow, and Tomorrow, and Tomorrow (2022)", "context": "He had become certain that they had overpaid, based on the comps for the neighborhood, and though they were his closest friends, he looked forward to the inevitable depreciation of their investment. Several months after the sale, the listing and photos were removed from the website and Sam experienced panic, then palpable grief.", "stem_new_par": false, "stem": "When Sadie and Marx had him over for dinner the first time, he felt as if", "cands": [{"id": "x5efcea76", "text": "he were meeting a celebrity, but one whose fame seemed undeserved somehow."}, {"id": "xeeca8c28", "text": "he were touring a museum built in the rooms of his own childhood."}]}, {"id": "q08", "source": "Gabrielle Zevin, Tomorrow, and Tomorrow, and Tomorrow (2022)", "context": "Red Bandanna reaches for the phone, and then he hangs it up. He starts to weep, and he takes off his bandanna to wipe off his eyes, and for the first time, you can see his face and he looks like a boy.", "stem_new_par": false, "stem": "He looks like", "cands": [{"id": "x25199d60", "text": "somebody's kid brother caught out after curfew."}, {"id": "x11bb55f8", "text": "Sam the night he shaved his head."}]}, {"id": "q09", "source": "Gabrielle Zevin, Tomorrow, and Tomorrow, and Tomorrow (2022)", "context": "The restaurant looked like a tree house—an enormous, Ent-like, Ficus sprung from the middle of it, and the tables were on tiered wooden platforms that surrounded the tree. The waiters who worked at the restaurant were known for their epic calf strength and their feats of balance.", "stem_new_par": true, "stem": "Sadie had often thought that working as a waiter at Cliff's Edge must have been like", "cands": [{"id": "x3b91e572", "text": "serving soup on the deck of a ship during a long storm."}, {"id": "xebe718df", "text": "being a video game character in a dull level of a platformer."}]}, {"id": "q10", "source": "Gabrielle Zevin, Tomorrow, and Tomorrow, and Tomorrow (2022)", "context": "He opened his backpack, and he took out a joint. He lit it and then he inhaled deeply.", "stem_new_par": true, "stem": "Sadie observed him, suddenly bemused, as if", "cands": [{"id": "x6fd5ca04", "text": "she were watching an animal do something unexpected: an elephant paint a picture, a pig use a calculator."}, {"id": "xff602bda", "text": "she were watching a magician reach into his hat and pull out, with great ceremony, a ham sandwich."}]}, {"id": "q11", "source": "Margaret Atwood, The Handmaid's Tale (1985)", "context": "After that he looks like a midwestern bank president, with his straight neatly brushed silver hair, his sober posture, shoulders a little stooped. And after that there is his moustache, silver also, and after that his chin, which really you can't miss.", "stem_new_par": false, "stem": "When you get down as far as the chin he looks like", "cands": [{"id": "x711c718a", "text": "an advertisement for something expensive that nobody has needed in years."}, {"id": "x9daaf919", "text": "a vodka ad, in a glossy magazine, of times gone by."}]}, {"id": "q12", "source": "Margaret Atwood, The Handmaid's Tale (1985)", "context": "We're all watching him. It's one thing we can really do, and it's not for nothing: if he were to falter, fail or die, what would become of us?", "stem_new_par": false, "stem": "No wonder he's like", "cands": [{"id": "xf4ee9a03", "text": "a boot, hard on the outside, giving shape to a pulp of tenderfoot."}, {"id": "x5434b6b5", "text": "a man crossing a frozen pond, listening for the crack beneath each step."}]}, {"id": "q13", "source": "Margaret Atwood, The Handmaid's Tale (1985)", "context": "Late afternoon, the sky hazy, the sunlight diffuse but heavy and everywhere, like bronze dust. I glide with Ofglen along the sidewalk; the pair of us, and in front of us another pair, and across the street another.", "stem_new_par": false, "stem": "We must look good from a distance: picturesque, like", "cands": [{"id": "xb1a470b6", "text": "Dutch milkmaids on a wallpaper frieze, like a shelf full of period-costume ceramic salt and pepper shakers, like a flotilla of swans or anything that repeats itself with at least minimum grace and without variation."}, {"id": "x1da5b627", "text": "painted figures on a music box, turning in matched pairs when the lid is lifted, red skirts swaying in time, each face tilted at the same modest angle, charming to anyone who doesn't have to be us."}]}, {"id": "q14", "source": "Margaret Atwood, The Handmaid's Tale (1985)", "context": "Sun comes through the fanlight, falling in colours across the floor: red and blue, purple. I step into it briefly, stretch out my hands; they fill with flowers of light.", "stem_new_par": false, "stem": "I go up the stairs, my face, distant and white and distorted, framed in the hall mirror, which bulges outward like", "cands": [{"id": "x27a1d402", "text": "the back of a spoon."}, {"id": "x05f204ab", "text": "an eye under pressure."}]}, {"id": "q15", "source": "Margaret Atwood, The Handmaid's Tale (1985)", "context": "I would like to rest, go to sleep, but I'm too tired, at the same time too excited, my eyes won't close. I look up at the ceiling, tracing the foliage of the wreath.", "stem_new_par": false, "stem": "Today it makes me think of a hat, the large-brimmed hats women used to wear at some period during the old days: hats like enormous haloes, festooned with fruit and flowers, and the feathers of exotic birds; hats like", "cands": [{"id": "xcf014130", "text": "gardens carried through the streets on the heads of the idle."}, {"id": "x1ff7f212", "text": "an idea of paradise, floating just above the head, a thought solidified."}]}, {"id": "q16", "source": "Michael Chabon, The Amazing Adventures of Kavalier & Clay (2000)", "context": "Sammy and Rosa had taken the jump seats, and Rosa had a good grip on Sammy's arm. She had come from the offices of the T.R.A. and was dressed, with a dowdiness that pained her considerably, in a square-shouldered, belted brown tweed suit, of a vaguely military cut.", "stem_new_par": false, "stem": "She had been dressed like a schoolteacher the last time Orson Welles had seen her, too—the man was going to think that Joe Kavalier's girlfriend was about as fascinating as", "cands": [{"id": "x74002b8e", "text": "a sack of onions."}, {"id": "x293dc206", "text": "a bowl of cold oatmeal."}]}, {"id": "q17", "source": "Michael Chabon, The Amazing Adventures of Kavalier & Clay (2000)", "context": "Sammy felt a tiny halo, a gemstone of heat burning his fingers. He let the cigarette drop to the floor.", "stem_new_par": false, "stem": "Then the sky just beyond the windows was veined with fire, and they heard a sizzle that sounded almost wet, like", "cands": [{"id": "x7c1589b4", "text": "a struck match dropped into a glass of water, and then every light in the building went out at once."}, {"id": "x66be6e54", "text": "a droplet on a hot griddle, and then a thunderclap trapped them in the deep black caverns of its palms."}]}, {"id": "q18", "source": "Michael Chabon, The Amazing Adventures of Kavalier & Clay (2000)", "context": "\"It's blowing in from the southeast.\"\n\nThey stood side by side, shoulders pressed together, watching the slow black zeppelin as it steamed in over New York, trailing long white guy wires of lightning.", "stem_new_par": false, "stem": "Thunder harried the building like", "cands": [{"id": "xaa448655", "text": "a landlord pounding at the door of a tenant three months behind on rent."}, {"id": "x2fd940bb", "text": "a hound, brushing its crackling coat against the spandrels and mullions, snuffling at the windowpanes."}]}, {"id": "q19", "source": "Michael Chabon, The Amazing Adventures of Kavalier & Clay (2000)", "context": "Joe stood in the middle of the apartment, his head hung at a comically sheepish angle, rubbing at the back of his neck. Sammy just had time to notice that the girl was carrying a pair of black engineer boots in one hand and a knot of black hose in the other before she brushed past Julie Glovsky, almost sending him over the banister, and went thumping bare-legged down the stairs.", "stem_new_par": false, "stem": "In her immediate wake, the three young men stood there looking at one another, stunned, like", "cands": [{"id": "xddaaad70", "text": "men who had just watched a streetcar jump its tracks."}, {"id": "x784e1ea4", "text": "cynics in the wake of an irrefutable miracle."}]}, {"id": "q20", "source": "Michael Chabon, The Amazing Adventures of Kavalier & Clay (2000)", "context": "Sammy walked into Longchamps' boisterous bar, pulled Joe off his stool, and caught him in his arms. Joe tried, but this time he could not stop himself.", "stem_new_par": false, "stem": "His weeping sounded to his own ears like", "cands": [{"id": "xc7bf13aa", "text": "a dog's coughing."}, {"id": "x131a83dc", "text": "sad, hoarse laughter."}]}], "build": "7082cf3a", "k": "=0lIzATY5UWZ0YGeiACLiYGZ4EzNlJWZ4JCIsIiYxIWMxU2NkhnIgwiI3ETY4Y2YlNGeiACLiAjMwQGNklzY4JCIsIiNiBzN0EWMihnIgwiI3MjY1YGOyEGeiACLikTM5YWYhRWO4JCIsICOlFzMkRTM4gnIgwiI0EWZxUGN4cDeiACLiUGOiJDMwQzN4JCIsICNwE2Y1QmZ2gnIgwiI0UTZ2UmY2YDeiACLiYzNhV2YmVWN4JCIsIiYiBDN5QmZygnIgwiI3ATMyE2MhJDeiACLiITMyY2NmZWM4JCIsIyYkNDOhFzMxgnIgwiI4YWN1ImYxEDeiACLiIWY0AjMmVDM4JyW"};
+// Where finished runs are sent (a Google Apps Script web app). Empty: nothing is sent.
+const ENDPOINT = "";
+const $view = document.getElementById("view");
+const S = { pairs: DATA.pairs, byId: {}, human: new Set(), order: [], flips: {}, answers: {}, ms: {}, sid: "", sent: false, idx: 0, pick: null };
+S.pairs.forEach(p => S.byId[p.id] = p);
+try { S.human = new Set(JSON.parse(atob(DATA.k.split("").reverse().join("")))); } catch { /* no key: no reveal */ }
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const k of kids) if (k != null) e.append(k);
+  return e;
+}
+function show(...nodes) { $view.replaceChildren(...nodes); window.scrollTo({ top: 0 }); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const sources = [...new Set(S.pairs.map(p => p.source))].sort();
+document.getElementById("credits").textContent =
+  "Passages are quoted briefly, for comparison and commentary, from: " + sources.join("; ") + ".";
+
+function intro() {
+  const n = S.pairs.length;
+  show(el("div", { class: "stack" },
+    el("div", { class: "lede" },
+      el("p", {}, "Each round gives you two sentences from a novel and the start of a third, which breaks off at “like” or “as”. Below it are two different endings for that comparison."),
+      el("p", {}, `Pick the ending you prefer. Tap an ending to read it in place. There are ${n} rounds, about five minutes. At the end you'll find out where each ending came from.`),
+      ENDPOINT ? el("p", { class: "note" }, "When you finish, your choices and how long each took are saved anonymously for the overall tally: no name, email or IP address.") : null),
+    el("div", { class: "actions" }, el("button", { class: "primary", id: "start", onclick: start }, "Start"))));
+}
+
+// The run is kept in this browser, so a reload resumes it (or shows the results again) instead of
+// starting over. The key names this set of items, so a rebuilt quiz with different items starts fresh.
+// Storage can be blocked or cleared; the quiz works without it.
+const SAVE_KEY = "finish-the-simile:" + S.pairs.map(p => p.id).sort().join(",");
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ order: S.order, flips: S.flips, answers: S.answers, ms: S.ms, sid: S.sid, sent: S.sent })); } catch {}
+}
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!d || !Array.isArray(d.order) || d.order.length !== S.pairs.length || !d.order.every(id => S.byId[id])) return false;
+    S.order = d.order; S.flips = d.flips || {}; S.answers = d.answers || {}; S.ms = d.ms || {};
+    S.sid = d.sid || newSid(); S.sent = !!d.sent;
+    S.idx = S.order.findIndex(id => !(id in S.answers));
+    if (S.idx === -1) { S.idx = S.order.length; summary(); } else round();
+    return true;
+  } catch { return false; }
+}
+
+function newSid() {
+  const b = new Uint8Array(9);
+  try { crypto.getRandomValues(b); } catch { for (let i = 0; i < b.length; i++) b[i] = Math.random() * 256; }
+  return [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
+// Sends a finished run once. text/plain keeps it a "simple" request, which Apps Script accepts
+// from any site; the reply can't be read (no-cors), so a run counts as sent once the request goes out.
+function send() {
+  if (!ENDPOINT || S.sent) return;
+  const rows = S.order.map((id, i) => {
+    const p = S.byId[id], left = S.flips[id] ? p.cands[1] : p.cands[0];
+    return { q: id, pos: i + 1, author: S.human.has(S.answers[id]) ? 1 : 0,
+             left: S.human.has(left.id) ? "author" : "fable", ms: S.ms[id] || null };
+  });
+  const body = JSON.stringify({ v: 1, quiz: DATA.build || "", sid: S.sid,
+    author: rows.reduce((s, r) => s + r.author, 0), n: rows.length, rows });
+  fetch(ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body })
+    .then(() => { S.sent = true; save(); }).catch(() => {});
+}
+
+function start() {
+  S.order = shuffle(S.pairs.map(p => p.id));
+  S.flips = Object.fromEntries(S.order.map(id => [id, Math.random() < 0.5]));
+  S.answers = {}; S.ms = {}; S.sid = newSid(); S.sent = false; S.idx = 0;
+  save();
+  round();
+}
+
+function round() {
+  const id = S.order[S.idx], p = S.byId[id], n = S.order.length, k = S.idx;
+  const [left, right] = S.flips[id] ? [p.cands[1], p.cands[0]] : [p.cands[0], p.cands[1]];
+  const sides = { A: left, B: right };
+  S.pick = null;
+  const shownAt = performance.now();
+
+  const gap = el("span", { class: "gap empty", "aria-label": "missing ending" }, "____");
+  const passage = el("div", { class: "passage" });
+  p.context.split("\n\n").forEach(t => passage.append(el("p", {}, el("span", { class: "ctx" }, t))));
+  if (p.stem_new_par) passage.append(el("p", {}, p.stem + " ", gap));
+  else passage.lastChild.append(" " + p.stem + " ", gap);
+
+  // Hovering (or focusing) an ending puts it in the gap. The first click marks it with a small
+  // "click again" note; a second click on the same ending chooses it and moves on.
+  const cards = {}, confirms = {};
+  function fill(l) {
+    if (!l) { gap.className = "gap empty"; gap.replaceChildren("____"); return; }
+    gap.className = "gap";
+    gap.replaceChildren(sides[l].text);
+  }
+  function mark() {
+    for (const [x, c] of Object.entries(cards)) {
+      c.classList.toggle("armed", x === S.pick);
+      c.setAttribute("aria-pressed", String(x === S.pick));
+    }
+  }
+  const lastWord = p.stem.split(" ").slice(-1)[0];
+  for (const l of ["A", "B"]) {
+    confirms[l] = el("span", { class: "confirm", "aria-hidden": "true" }, k + 1 < n ? "Click again to choose" : "Click again to finish");
+    cards[l] = el("button", { class: "cand", type: "button", id: `pick-${l}`, "aria-pressed": "false",
+      "aria-label": `Ending ${l}. Click twice to choose it.`,
+      onmouseenter: () => fill(l), onfocus: () => fill(l),
+      onmouseleave: () => fill(S.pick), onblur: () => fill(S.pick),
+      onclick: () => {
+        if (S.pick !== l) { S.pick = l; fill(l); mark(); return; }
+        S.answers[id] = sides[l].id;
+        S.ms[id] = Math.round(performance.now() - shownAt);
+        save();
+        S.idx++;
+        if (S.idx >= n) summary(); else round();
+      } },
+      el("span", { class: "letter" }, l, confirms[l]),
+      el("span", { class: "text" }, el("span", { class: "lead" }, "…" + lastWord + " "), sides[l].text));
+  }
+
+  show(el("div", { class: "stack" },
+    el("div", { class: "progress" },
+      el("div", { class: "progress-row" }, el("span", {}, `Round ${k + 1} of ${n}`)),
+      el("div", { class: "bar" }, el("div", { style: `width:${100 * k / n}%` }))),
+    passage,
+    el("p", { class: "q-label" }, "Which ending do you prefer?"),
+    el("div", { class: "cands" }, cards.A, cards.B)));
+}
+
+function summary() {
+  send();
+  const ids = S.order, n = ids.length;
+  const author = ids.filter(id => S.human.has(S.answers[id])).length;
+
+  const catalog = el("div", { class: "review" });
+  ids.forEach((id, i) => {
+    const p = S.byId[id];
+    const au = p.cands.find(c => S.human.has(c.id)), fb = p.cands.find(c => !S.human.has(c.id));
+    const pickedAuthor = S.answers[id] === au.id;
+    catalog.append(el("div", { class: "item" },
+      el("p", { class: "stem" }, `${i + 1}. …` + p.stem),
+      el("div", { class: "ending author" }, el("span", { class: "who" }, "Author"), el("span", { class: "text" }, au.text)),
+      el("div", { class: "ending" }, el("span", { class: "who" }, "Fable"), el("span", { class: "text" }, fb.text)),
+      el("div", { class: "tags" },
+        el("span", { class: "tag " + (pickedAuthor ? "right" : "wrong") }, pickedAuthor ? "You picked the author's" : "You picked Fable's"),
+        el("span", { class: "src" }, p.source))));
+  });
+
+  show(el("div", { class: "stack" },
+    el("h3", {}, "Here's your split"),
+    el("p", { class: "note" }, "In each round, one ending was the author's and the other was Claude's (Fable 5.2). Claude saw only the lines you saw above the gap, and wrote its ending in one try."),
+    el("div", { class: "tile", style: "justify-self: start; min-width: 14rem" }, el("span", { class: "big" }, `${author}/${n}`), el("span", { class: "cap" }, "times you preferred the author's ending")),
+    catalog));
+}
+
+if (!restore()) intro();
+</script>
+</body>
+</html>
