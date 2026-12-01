@@ -204,6 +204,7 @@ function round() {
   // Hovering (or focusing) an ending puts it in the gap. The first click marks it with a small
   // "click again" note; a second click on the same ending chooses it and moves on.
   const cards = {}, confirms = {};
+  let touching = false;
   function fill(l) {
     if (!l) { gap.className = "gap empty"; gap.replaceChildren("____"); return; }
     gap.className = "gap";
@@ -220,9 +221,14 @@ function round() {
     confirms[l] = el("span", { class: "confirm", "aria-hidden": "true" }, k + 1 < n ? "Click again to choose" : "Click again to finish");
     cards[l] = el("button", { class: "cand", type: "button", id: `pick-${l}`, "aria-pressed": "false",
       "aria-label": `Ending ${l}. Click twice to choose it.`,
-      onmouseenter: () => fill(l), onfocus: () => fill(l),
-      onmouseleave: () => fill(S.pick), onblur: () => fill(S.pick),
+      // Only a real mouse previews on hover. A tap fakes a hover first, and filling the gap then would
+      // push the endings down before the tap lands, so it could miss. Taps fill the gap on click instead.
+      onpointerenter: e => { if (e.pointerType === "mouse") fill(l); },
+      onpointerleave: e => { if (e.pointerType === "mouse") fill(S.pick); },
+      onpointerdown: e => { touching = e.pointerType !== "mouse"; },
+      onfocus: () => { if (!touching) fill(l); }, onblur: () => fill(S.pick),
       onclick: () => {
+        touching = false;
         if (S.pick !== l) { S.pick = l; fill(l); mark(); return; }
         S.answers[id] = sides[l].id;
         S.ms[id] = Math.round(performance.now() - shownAt);
